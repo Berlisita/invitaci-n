@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¿Aceptas la invitación? 🎬</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        /* Estilos en colores pastel y tipografía animada */
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ffe5ec, #ffeb3b4d, #c5dedd);
+            background-size: 400% 400%;
+            animation: gradientBg 15s ease infinite;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        @keyframes gradientBg {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.85);
+            padding: 40px;
+            border-radius: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            max-width: 90%;
+            width: 500px;
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+
+        h1 {
+            color: #ff7096;
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px #fff;
+        }
+
+        .frase-insistencia {
+            color: #4a4a4a;
+            font-size: 1.2rem;
+            font-weight: bold;
+            min-height: 40px;
+            margin-bottom: 20px;
+        }
+
+        .botones {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            min-height: 150px;
+        }
+
+        button {
+            padding: 15px 35px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s, background-color 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        #btnSi {
+            background-color: #70e000;
+            color: white;
+        }
+
+        /* Clase para cuando el botón Sí empieza a vibrar y crecer */
+        .vibrar {
+            animation: shake 0.5s infinite alternate, cambiarColor 1s infinite alternate;
+        }
+
+        @keyframes shake {
+            0% { transform: rotate(-3deg); }
+            100% { transform: rotate(3deg); }
+        }
+
+        @keyframes cambiarColor {
+            0% { background-color: #70e000; }
+            50% { background-color: #ffcdb2; }
+            100% { background-color: #ff4d6d; }
+        }
+
+        #btnNo {
+            background-color: #ff4d6d;
+            color: white;
+            z-index: 5;
+        }
+
+        /* Pantalla final de YUPIII */
+        #pantallaFinal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(135deg, #ffc8dd, #bde0fe);
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            z-index: 100;
+        }
+
+        #pantallaFinal h2 {
+            font-size: 5rem;
+            color: #ff0054;
+            animation: bounce 0.8s infinite alternate;
+            text-shadow: 4px 4px #fff;
+            margin: 10px;
+        }
+
+        #pantallaFinal p {
+            font-size: 2rem;
+            color: #4a4a4a;
+        }
+
+        @keyframes bounce {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-20px); }
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="musica-fondo" loop>
+        <source src="justin bieber beauty and a beat official-music-video-ft-nicki-minaj_uK593vvi.mp3" type="audio/mpeg">
+        Tu navegador no soporta el elemento de audio.
+    </audio>
+
+    <div class="container" id="panelPrincipal">
+        <h1>🍿 Te invito a una maratón de series y películas esta noche... ¿aceptas? 🎬</h1>
+        <p class="frase-insistencia" id="frase">¡Di que sí chama! ✨</p>
+        
+        <div class="botones">
+            <button id="btnSi">¡SÍ! 💓</button>
+            <button id="btnNo">No 😢</button>
+        </div>
+    </div>
+
+    <div id="pantallaFinal">
+        <h2>YUPIIII 🥳🎉</h2>
+        <p>¡Por fin pego una contigo! </p>
+    </div>
+
+    <script>
+        const btnSi = document.getElementById('btnSi');
+        const btnNo = document.getElementById('btnNo');
+        const frase = document.getElementById('frase');
+        const panelPrincipal = document.getElementById('panelPrincipal');
+        const pantallaFinal = document.getElementById('pantallaFinal');
+        const musica = document.getElementById('musica-fondo');
+
+        let escalaSi = 1;
+        let contadorNo = 0;
+
+        // --- TRUCO PARA REPRODUCIR AL INICIO ---
+        // Apenas el usuario haga click o toque cualquier parte de la pantalla, la música comenzará a sonar.
+        document.body.addEventListener('click', () => {
+            musica.play().catch(error => {
+                console.log("El navegador bloqueó el audio temporalmente: ", error);
+            });
+        }, { once: true }); // '{ once: true }' hace que este evento se ejecute una sola vez.
+
+        const frasesInsistencia = [
+            "¿Cómo que no? Piénsalo bien... 🤔",
+            "¡¡No seas así pingüino, di que sí! 🐧💔",
+            "Por favoooor, no me dejes sola 🥺",
+            "¿Segura? ¿No lo dudas ni un poco? 🤨",
+            "¡Anda vale no seas así! 👉🏾👈🏾",
+            "¡Bueno decido yo de todas formas😂",
+            "¡Ríndete y di que SÍ! 💓"
+        ];
+
+        btnNo.addEventListener('click', () => {
+            contadorNo++;
+            
+            escalaSi += 0.4; 
+            btnSi.style.transform = `scale(${escalaSi})`;
+
+            if (contadorNo >= 2) {
+                btnSi.classList.add('vibrar');
+            }
+
+            let nuevaFrase = frasesInsistencia[Math.min(contadorNo - 1, frasesInsistencia.length - 1)];
+            frase.innerText = nuevaFrase;
+
+            if (escalaSi > 4) {
+                btnNo.style.display = 'none';
+                frase.innerText = "¡Ya no tienes opción! ¡Te toca decir que sí MUAJAJA! 😈";
+            }
+        });
+
+        btnSi.addEventListener('click', () => {
+            panelPrincipal.style.display = 'none';
+            pantallaFinal.style.display = 'flex';
+
+            let duracion = 5 * 1000;
+            let fin = DateNow() + duracion;
+
+            (function lluviaAnimada() {
+                confetti({
+                    particleCount: 5,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0, y: 0 }
+                });
+                confetti({
+                    particleCount: 5,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1, y: 0 }
+                });
+                
+                confetti({
+                    particleCount: 3,
+                    angle: 90,
+                    spread: 360,
+                    startVelocity: 30,
+                    origin: { x: Math.random(), y: Math.random() * 0.5 }
+                });
+
+                if (DateNow() < fin) {
+                    requestAnimationFrame(lluviaAnimada);
+                }
+            }());
+        });
+
+        function DateNow() {
+            return new Date().getTime();
+        }
+    </script>
+</body>
+</html>
